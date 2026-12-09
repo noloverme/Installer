@@ -1,8 +1,8 @@
 # Vencord Installer
 
-The Vencord Installer allows you to install [Vencord, the cutest Discord Desktop client mod](https://github.com/Vendicated/Vencord)
+The Vencord Installer allows you to install [Vencord, the cutest Discord Desktop client mod](https://vencord.dev)
 
-![image](https://user-images.githubusercontent.com/45497981/226734476-5fb42420-844d-4e27-ae06-4799118e086e.png)
+<img width="1777" height="1144" alt="Screenshot From 2026-11-27 17-57-05" src="https://github.com/user-attachments/assets/8d439d1f-b6c9-40f0-9008-e0d8fddf8a44" />
 
 ## Usage
 
@@ -17,22 +17,9 @@ You need to install the [Go programming language](https://go.dev/doc/install) an
 <details>
 <summary>Additionally, if you're using Linux, you have to install some additional dependencies:</summary>
 
-#### Base dependencies
 ```sh
-apt install -y pkg-config libsdl2-dev libglx-dev libgl1-mesa-dev
-dnf install pkg-config libGL-devel libXxf86vm-devel
-```
-
-#### X11 dependencies
-```sh
-apt install -y xorg-dev
-dnf install libXcursor-devel libXi-devel libXinerama-devel libXrandr-devel
-```
-
-#### Wayland dependencies
-```sh
-apt install -y libwayland-dev libxkbcommon-dev wayland-protocols extra-cmake-modules
-dnf install wayland-devel libxkbcommon-devel wayland-protocols-devel extra-cmake-modules
+apt install -y libgl-dev libx11-dev
+dnf install libglvnd-devel libX11-devel
 ```
 
 </details>
@@ -45,22 +32,14 @@ dnf install wayland-devel libxkbcommon-devel wayland-protocols-devel extra-cmake
 go mod tidy
 ```
 
+Building with `make` is preferred, as it sets some variables and passes other useful build flags. But if you prefer not installing `make`, you can also build without it.
+
 #### Build the GUI
 
-##### Windows / Mac / Linux X11
-```sh
-make GUI=1
-```
-
-##### Linux Wayland
-```sh
-make GUI=1 WAYLAND=1
-```
+- With make: `make GUI=1`
+- Without make: `go build`
 
 #### Build the CLI
-```sh
-make
-```
 
-You might want to pass some flags to this command to get a better build.
-See [the GitHub workflow](https://github.com/Vendicated/VencordInstaller/blob/main/.github/workflows/release.yml) for what flags I pass or if you want more precise instructions
+- With make: `make`
+- Without make: `go build -tags cli`

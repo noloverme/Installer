@@ -78,7 +78,8 @@ func GetInstallerDownloadLink() string {
 	case "darwin":
 		return BaseUrl + "VencordInstaller.dmg"
 	case "linux":
-		return BaseUrl + "VencordInstallerCli-linux"
+		filename := Ternary(buildinfo.UiType == buildinfo.UiTypeCli, "VencordInstallerCli-linux", "VencordInstaller-linux")
+		return BaseUrl + filename
 	default:
 		return ""
 	}
@@ -123,7 +124,7 @@ func UpdateSelf() error {
 		_ = os.Remove(tmp.Name())
 	}()
 	if err = tmp.Chmod(0o755); err != nil {
-		return fmt.Errorf("Failed to chmod 755", tmp.Name()+":", err)
+		return fmt.Errorf("Failed to chmod 755 %s: %w", tmp.Name(), err)
 	}
 
 	if _, err = io.Copy(tmp, res.Body); err != nil {

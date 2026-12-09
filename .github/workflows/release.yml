@@ -52,7 +52,7 @@ jobs:
           fi
 
   build-linux:
-    name: Build Linux CLI
+    name: Build Linux GUI & CLI
     needs: prepare
     runs-on: ubuntu-latest
     steps:
@@ -69,6 +69,15 @@ jobs:
 
       - name: Build CLI
         run: make VERSION=${{ needs.prepare.outputs.version }}
+
+      - name: Build GUI on glibc 2.31
+        run: |
+          docker run --rm \
+            -v "$PWD:/src:ro" -v "$PWD/build:/src/build" -w /src \
+            -v "$(go env GOROOT):/usr/local/go:ro" \
+            -e VERSION=${{ needs.prepare.outputs.version }} \
+            ubuntu:20.04@sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214 \
+            bash .github/scripts/build-linux-gui.sh
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
