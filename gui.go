@@ -38,8 +38,8 @@ import (
 )
 
 const (
-	VencordRepoUrl   = "https://github.com/Vendicated/Vencord"
-	InstallerRepoUrl = "https://github.com/Vencord/Installer"
+	VencordRepoUrl   = "https://github.com/noloverme/Vencord-plus"
+	InstallerRepoUrl = "https://github.com/noloverme/Installer"
 )
 
 var (
@@ -474,7 +474,10 @@ func HandleScuffedInstall() {
 	g.OpenPopup("#scuffed-install")
 }
 
-const fullDiskAccessRetry = "If access is already enabled, remove Vencord Installer from the list, add it again, and restart the installer."
+const fullDiskAccessNotice = "Open Full Disk Access in System Settings.\n\n" +
+	"If Vencord Installer is already listed, select it and click (-) to REMOVE it. " +
+	"Just toggling the switch won't work.\n" +
+	"Click (+) to add it back, enable access, then restart the installer."
 
 func fullDiskAccessButton() g.Widget {
 	return fontSemiBold(20).style().To(
@@ -1090,7 +1093,7 @@ func renderInstallListSection(candidates []any, maxListHeight float32) g.Widget 
 				ThemeAccentRed,
 				ThemeBgVisualRed,
 				"Permission denied while looking for Discord",
-				"Enable Full Disk Access for Vencord Installer in System Settings, then click Refresh. "+fullDiskAccessRetry,
+				fullDiskAccessNotice+"\n\nIf it's not listed, add Vencord Installer with (+), enable access, then click Refresh.",
 				fullDiskAccessButton(),
 			)
 		}, nil},
@@ -1424,7 +1427,9 @@ func renderInstaller() g.Widget {
 				"Вы ставите OpenAsar на свой риск. При проблемах с OpenAsar\n"+
 				"поддержка не оказывается — обращайтесь на сервер OpenAsar!\n\n"+
 				"Чтобы установить OpenAsar, нажмите «Принять» и ещё раз «Установить OpenAsar»."), "", true),
-		InfoModal("#insufficient-permissions", T("Insufficient Permissions", "Недостаточно прав"), T("Enable Full Disk Access for Vencord Installer in System Settings.\n"+fullDiskAccessRetry, "Включите полный доступ к диску для Vencord Installer в Системных настройках.\n"+fullDiskAccessRetry)),
+		InfoModal("#insufficient-permissions", T("Insufficient Permissions", "Недостаточно прав"),
+			T(fullDiskAccessNotice+"\n\nIf it's not listed, add Vencord Installer with (+) and enable access.",
+				fullDiskAccessNotice+"\n\nЕсли его нет в списке, добавьте Vencord Installer через (+) и включите доступ.")),
 		PostActionModal("#openasar-patched", T("Successfully Installed OpenAsar", "OpenAsar успешно установлен"), T("OpenAsar was successfully installed!", "OpenAsar успешно установлен!"), T("If Discord is still open, fully close it first. Then start it again and verify OpenAsar installed successfully!", "Если Discord ещё открыт, полностью закройте его. Затем запустите снова и проверьте, что OpenAsar встал!")),
 		PostActionModal("#openasar-unpatched", T("Successfully Uninstalled OpenAsar", "OpenAsar успешно удалён"), T("OpenAsar has been uninstalled!", "OpenAsar удалён!"), T("If Discord is still open, fully close it first. Then start it again and it should be back to stock!", "Если Discord ещё открыт, полностью закройте его. Затем запустите снова — всё должно стать как было!")),
 		InfoModal("#invalid-custom-location", T("Invalid Location", "Неверный путь"), T("The specified location is not a valid Discord install.\nMake sure you select the base folder.\n\nHint: Discord snap is not supported. Use flatpak or .deb.",

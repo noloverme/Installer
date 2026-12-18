@@ -54,6 +54,12 @@ func init() {
 
 	go DeleteOldExecutable()
 
+	if os.Getenv("VENCORD_JUST_UPDATED") == "1" {
+		Log.Debug("Skipping self update check after relaunch from update")
+		SelfUpdateCheckDoneChan <- true
+		return
+	}
+
 	go func() {
 		Log.Debug("Checking for Installer Updates...")
 
@@ -115,6 +121,10 @@ func UpdateSelf() error {
 	}
 	defer res.Body.Close()
 
+	if res.StatusCode != http.StatusOK {
+		return fmt.Errorf(T("Failed to download update: HTTP %s", "Не удалось скачать обновление: HTTP %s"), res.Status)
+	}
+
 	tmp, err := os.CreateTemp(ownExeDir, "VencordInstallerUpdate")
 	if err != nil {
 		return fmt.Errorf(T("Failed to create tempfile: %w", "Не удалось создать временный файл: %w"), err)
@@ -154,7 +164,7 @@ func DeleteOldExecutable() {
 		return
 	}
 
-	for attempts := 0; attempts < 10; attempts += 1 {
+	for range 10 {
 		err = os.Remove(ownExePath + ".old")
 
 		if err == nil || errors.Is(err, os.ErrNotExist) {
@@ -167,19 +177,20 @@ func DeleteOldExecutable() {
 }
 
 func RelaunchSelf() error {
-	attr := new(os.ProcAttr)
-	attr.Files = []*os.File{os.Stdin, os.Stdout, os.Stderr}
-
-	var argv []string
-	if len(os.Args) > 1 {
-		argv = os.Args[1:]
-	} else {
-		argv = []string{}
+	exePath, err := os.Executable()
+	if err != nil || exePath == "" {
+		exePath = os.Args[0]
 	}
 
-	Log.Debug("Restarting self with exe", os.Args[0], "and args", argv)
+	attr := new(os.ProcAttr)
+	attr.Files = []*os.File{os.Stdin, os.Stdout, os.Stderr}
+	attr.Env = append(os.Environ(), "VENCORD_JUST_UPDATED=1")
 
-	proc, err := os.StartProcess(os.Args[0], argv, attr)
+	argv := append([]string{exePath}, os.Args[1:]...)
+
+	Log.Debug("Restarting self with exe", exePath, "and args", argv)
+
+	proc, err := os.StartProcess(exePath, argv, attr)
 	if err != nil {
 		return fmt.Errorf(T("Failed to start new process: %w", "Не удалось запустить новый процесс: %w"), err)
 	}
