@@ -176,6 +176,7 @@ jobs:
           export GOROOT=/mingw64/lib/go
           export GOPATH=/mingw64
           export PATH=/mingw64/bin:$PATH
+          export CGO_LDFLAGS_ALLOW="-l:.*"
           go install github.com/tc-hib/go-winres@d743268d7ea168077ddd443c4240562d4f5e8c3e
           make GUI=1 VERSION=${{ needs.prepare.outputs.version }}
           make ARCH=386 VERSION=${{ needs.prepare.outputs.version }}
